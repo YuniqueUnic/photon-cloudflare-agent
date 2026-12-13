@@ -4,7 +4,7 @@ An assistant people text on iMessage, WhatsApp Business, Telegram and SMS, runni
 
 ## What it does
 
-- **Remembers each conversation.** Every Photon Space gets its own agent with its own SQLite database, so the history and the facts it noted about one person never reach another conversation.
+- **Remembers each conversation.** Every Photon Space gets its own agent with its own SQLite database, so the history and the facts it noted about one person never reach another conversation. When a conversation grows long, the agent replaces its older part with a summary, so a reply never sends more than a bounded amount of history to the model.
 - **Texts like a person.** A reply goes out once, complete, after a typing indicator. Several quick messages in a row get one answer.
 - **Stays quiet in group chats** until someone mentions it by name (`@assistant`).
 - **Answers people only.** The Worker checks Photon's signature on every delivery and drops messages from other agents, so two bots can't answer each other forever. With `PHOTON_ALLOWED_USERS` set, it answers only those handles.
@@ -42,13 +42,15 @@ You need a Cloudflare account, Node.js 22.19 or newer and a Photon project with 
    npx wrangler login
    ```
 
-3. Deploy the Worker. Wrangler prints its address, such as `https://photon-agent.example.workers.dev`. Until step 5 the Worker answers `503`.
+3. Name the Worker: set `name` in `wrangler.jsonc`, and use a different name for each Photon project. Deploying under a name that already exists on the Cloudflare account replaces that Worker, and step 6 then overwrites its secrets.
+
+4. Deploy the Worker. Wrangler prints its address, such as `https://<name>.example.workers.dev`. Until step 6 the Worker answers `503`.
 
    ```sh
    npx wrangler deploy
    ```
 
-4. Create `.env` from `.env.example` and fill it in.
+5. Create `.env` from `.env.example` and fill it in.
 
    | Variable | Value |
    | --- | --- |
@@ -59,13 +61,13 @@ You need a Cloudflare account, Node.js 22.19 or newer and a Photon project with 
 
    Photon's dashboard and the [Photon CLI](https://photon.codes/docs/beta/cli/installation) both create the key and the destination; [Webhook](https://photon.codes/docs/beta/message-delivery/webhook) describes the destination.
 
-5. Upload `.env` to the Worker as secrets.
+6. Upload `.env` to the Worker as secrets.
 
    ```sh
    npx wrangler secret bulk .env
    ```
 
-6. Check the Worker, then text the project's line.
+7. Check the Worker, then text the project's line.
 
    ```sh
    curl -i -X POST "<Worker address>/messengers/photon/webhook"
@@ -80,6 +82,7 @@ Everything about the agent's behaviour is at the top of `src/agent.ts`.
 - `MODEL`: a Workers AI model ID (`@cf/...`), or a `provider/model` name to go through AI Gateway.
 - `AGENT_NAME`: the name people mention in group chats.
 - `SYSTEM_PROMPT`: the agent's instructions.
+- `COMPACT_AFTER_TOKENS` and `KEEP_RECENT_TOKENS`: how much history a reply sends. Once a conversation's estimated size passes the first, its older part becomes a summary and the most recent messages, up to the second, stay word for word. Keep both well below the model's context window. The estimate is rough, about four characters to a token, and runs low for Chinese, Japanese and Korean text.
 
 To give the agent tools, override `getTools()` on `PhotonAgent`; Think's [tools guide](https://github.com/cloudflare/agents/blob/main/docs/think/tools.md) shows how. Deploy again with `npx wrangler deploy`.
 
@@ -87,15 +90,15 @@ To give the agent tools, override `getTools()` on `PhotonAgent`; Think's [tools 
 
 ```sh
 npm run dev   # http://127.0.0.1:8787, reads .env
-npm test
+npm test      # runs the Worker locally with a stand-in model and Photon API
 npm run typecheck
 ```
 
-Photon delivers webhooks to public HTTPS addresses only, so a local Worker receives real messages through a tunnel or not at all. `npm run dev` still calls Workers AI on your Cloudflare account.
+Photon delivers webhooks to public HTTPS addresses only, so a local Worker receives real messages through a tunnel or not at all. `npm run dev` still calls Workers AI on your Cloudflare account; `npm test` calls nothing outside your machine.
 
 ## Costs
 
-The Worker, its Durable Objects and Workers AI are billed to your Cloudflare account. SQLite-backed Durable Objects are available on the Workers Free plan; see [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) and [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/). Photon bills the messages.
+The Worker, its Durable Objects and Workers AI are billed to your Cloudflare account. SQLite-backed Durable Objects are available on the Workers Free plan; see [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) and [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/). Photon bills the messages. Cloudflare's model catalog marks the default model as requiring the Workers Paid plan; on the Free plan, set `MODEL` to one without that mark (`npx wrangler ai models list`).
 
 ## License
 
