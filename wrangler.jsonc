@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "photon-agent",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "ai": { "binding": "AI", "remote": true },
+  "durable_objects": {
+    "bindings": [{ "name": "PhotonAgent", "class_name": "PhotonAgent" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PhotonAgent"] }],
+  "observability": { "enabled": true }
+}

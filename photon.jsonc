@@ -1,0 +1,36 @@
+{
+  "$schema": "https://photon.codes/schema/template/v1.json",
+  "specVersion": 1,
+  "compatibilityDate": "2026-10-13",
+
+  "name": "cloudflare-agent",
+  "version": "0.1.0",
+  "title": "Cloudflare Agent",
+  "description": "An assistant that remembers each conversation, running on Cloudflare Workers with Think, Durable Objects and Workers AI. Needs no model API key.",
+  "icon": "./icon.svg",
+  "categories": ["assistant", "cloudflare", "workers-ai"],
+  "author": { "name": "akinazuki", "url": "https://github.com/akinazuki" },
+  "license": "Apache-2.0",
+
+  "channels": [
+    { "type": "imessage", "lines": ["shared", "dedicated"], "defaultLine": "shared" },
+    { "type": "whatsapp_business" },
+    { "type": "telegram" },
+    { "type": "sms" },
+  ],
+
+  "delivery": {
+    "type": "webhook",
+    "path": "/messengers/photon/webhook",
+    "signature": "standard-webhooks",
+  },
+
+  "bindings": {
+    "PHOTON_PROJECT_ID": "photon.project.id",
+    "PHOTON_API_KEY": "photon.project.secret",
+    "PHOTON_WEBHOOK_SECRET": "photon.webhook.secret",
+    "PHOTON_ALLOWED_USERS": "photon.owner.phones",
+  },
+
+  "selfRun": { "guide": "./README.md#run-it-yourself", "envFile": ".env" },
+}
