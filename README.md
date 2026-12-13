@@ -98,7 +98,7 @@ Photon delivers webhooks to public HTTPS addresses only, so a local Worker recei
 
 ## Costs
 
-The Worker, its Durable Objects and Workers AI are billed to your Cloudflare account. SQLite-backed Durable Objects are available on the Workers Free plan; see [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) and [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/). Photon bills the messages. Cloudflare's model catalog marks the default model as requiring the Workers Paid plan; on the Free plan, set `MODEL` to one without that mark (`npx wrangler ai models list`).
+The Worker, its Durable Objects and Workers AI are billed to your Cloudflare account. SQLite-backed Durable Objects are available on the Workers Free plan; see [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) and [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/). Photon bills the messages.
 
 ## License
 
