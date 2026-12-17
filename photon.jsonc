@@ -4,7 +4,7 @@
   "compatibilityDate": "2026-10-13",
 
   "name": "cloudflare-agent",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "title": "Cloudflare Agent",
   "description": "An assistant that remembers each conversation, running on Cloudflare Workers with Think, Durable Objects and Workers AI. Needs no model API key.",
   "icon": "./icon.svg",
@@ -30,6 +30,16 @@
     "PHOTON_API_KEY": "photon.project.secret",
     "PHOTON_WEBHOOK_SECRET": "photon.webhook.secret",
     "PHOTON_ALLOWED_USERS": "photon.owner.phones",
+  },
+
+  "vars": {
+    "WORKERS_AI_MODEL": {
+      "title": "Workers AI model",
+      "description": "Choose a model with function calling and a context window larger than 50,000 tokens.",
+      "default": "@cf/openai/gpt-oss-120b",
+      "link": "https://developers.cloudflare.com/workers-ai/models/",
+      "advanced": true,
+    },
   },
 
   "selfRun": { "guide": "./README.md#run-it-yourself", "envFile": ".env" },

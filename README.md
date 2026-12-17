@@ -58,6 +58,7 @@ You need a Cloudflare account, Node.js 22.19 or newer and a Photon project with 
    | `PHOTON_API_KEY` | A project API key with `project:read` and `project:write`. |
    | `PHOTON_WEBHOOK_SECRET` | The `whsec_...` signing secret of a webhook destination that delivers `message.received` (API version `2026-07-01`) to `<Worker address>/messengers/photon/webhook`. |
    | `PHOTON_ALLOWED_USERS` | Optional. The handles the agent answers, separated by commas: phone numbers in E.164 form or email addresses. Delete the line to answer everyone. |
+   | `WORKERS_AI_MODEL` | Optional. Defaults to [`@cf/openai/gpt-oss-120b`](https://developers.cloudflare.com/workers-ai/models/gpt-oss-120b/). Choose a Workers AI model with function calling and a context window well above 50,000 tokens. |
 
    Photon's dashboard and the [Photon CLI](https://photon.codes/docs/beta/cli/installation) both create the key and the destination; [Webhook](https://photon.codes/docs/beta/message-delivery/webhook) describes the destination.
 
@@ -79,9 +80,9 @@ You need a Cloudflare account, Node.js 22.19 or newer and a Photon project with 
 
 Everything about the agent's behaviour is at the top of `src/agent.ts`.
 
-- `MODEL`: a Workers AI model ID (`@cf/...`), or a `provider/model` name to go through AI Gateway.
-- `AGENT_NAME`: the name people mention in group chats.
-- `SYSTEM_PROMPT`: the agent's instructions.
+- `DEFAULT_MODEL`: the model used when `WORKERS_AI_MODEL` is empty.
+- `MENTION_NAME`: the handle people mention in group chats.
+- `SYSTEM_PROMPT`: Piper's name, greeting and instructions.
 - `COMPACT_AFTER_TOKENS` and `KEEP_RECENT_TOKENS`: how much history a reply sends. Once a conversation's estimated size passes the first, its older part becomes a summary and the most recent messages, up to the second, stay word for word. Keep both well below the model's context window. The estimate is rough, about four characters to a token, and runs low for Chinese, Japanese and Korean text.
 
 To give the agent tools, override `getTools()` on `PhotonAgent`; Think's [tools guide](https://github.com/cloudflare/agents/blob/main/docs/think/tools.md) shows how. Deploy again with `npx wrangler deploy`.
